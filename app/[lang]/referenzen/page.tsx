@@ -5,26 +5,36 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { CTASection } from "@/components/sections/CTASection";
-import { CASE_STUDIES } from "@/data/case-studies";
+import { getCaseStudies } from "@/data/case-studies";
+import { getDictionary } from "@/dictionaries";
+import { getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Referenzen",
-  description:
-    "Ausgewählte Projekte von Nexora Systems: Cloud-Migration, Prozessautomatisierung, individuelle Softwareentwicklung und mehr.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function ReferenzenPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.referenzen.metaTitle,
+    description: dict.pages.referenzen.metaDescription,
+    alternates: getAlternates("/referenzen", SITE.url),
+  };
+}
+
+export default async function ReferenzenPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const caseStudies = getCaseStudies(lang);
+  const t = dict.pages.referenzen;
+
   return (
     <>
-      <PageHeader
-        eyebrow="Referenzen"
-        title="Wo Nexora Wirkung schafft."
-        description="Fünf Projekte, fünf unterschiedliche Ausgangslagen – ein gemeinsamer Anspruch an Klarheit und saubere Umsetzung."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
       <section className="bg-bg-deep py-24">
         <Container className="space-y-20">
-          {CASE_STUDIES.map((project, index) => (
+          {caseStudies.map((project, index) => (
             <div key={project.slug} id={project.slug} className="scroll-mt-24">
               <Reveal delay={index * 0.04}>
                 <div
@@ -62,7 +72,7 @@ export default function ReferenzenPage() {
                     </div>
                     <div className="mt-6 rounded-md border border-border-soft bg-surface/60 p-5">
                       <p className="font-mono text-xs uppercase tracking-[0.15em] text-accent">
-                        Ergebnis
+                        {t.resultLabel}
                       </p>
                       <p className="mt-2 text-sm text-paper">{project.result}</p>
                     </div>
@@ -74,10 +84,7 @@ export default function ReferenzenPage() {
         </Container>
       </section>
 
-      <CTASection
-        title="Ihr Projekt könnte das nächste sein."
-        description="Erzählen Sie uns von Ihrer Ausgangslage – wir sagen Ihnen ehrlich, wie wir helfen können."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

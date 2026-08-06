@@ -5,32 +5,45 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { CTASection } from "@/components/sections/CTASection";
-import { BLOG_POSTS } from "@/data/blog";
+import { getBlogPosts } from "@/data/blog";
+import { getDictionary } from "@/dictionaries";
+import { localizeHref, getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Insights",
-  description:
-    "Einschätzungen aus der Praxis: Cybersecurity, künstliche Intelligenz, Cloud-Migration, Zero Trust und DevOps.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-const dateFormatter = new Intl.DateTimeFormat("de-DE", { year: "numeric", month: "long", day: "numeric" });
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.blog.metaTitle,
+    description: dict.pages.blog.metaDescription,
+    alternates: getAlternates("/blog", SITE.url),
+  };
+}
 
-export default function BlogPage() {
+export default async function BlogPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const posts = getBlogPosts(lang);
+  const t = dict.pages.blog;
+  const dateFormatter = new Intl.DateTimeFormat(t.dateLocale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <>
-      <PageHeader
-        eyebrow="Insights"
-        title="Einschätzungen statt Buzzwords."
-        description="Kurze, konkrete Beiträge aus unserem Team zu Themen, die uns in Kundenprojekten tatsächlich begegnen."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
       <section className="bg-bg-deep py-24">
         <Container>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {BLOG_POSTS.map((post, index) => (
+            {posts.map((post, index) => (
               <Reveal key={post.slug} delay={index * 0.05}>
                 <Link
-                  href={`/blog/${post.slug}`}
+                  href={localizeHref(lang, `/blog/${post.slug}`)}
                   className="group flex h-full flex-col rounded-lg border border-border-soft bg-surface/50 p-7 transition-colors hover:border-accent/50"
                 >
                   <span className="font-mono text-xs uppercase tracking-[0.15em] text-accent">
@@ -51,7 +64,7 @@ export default function BlogPage() {
         </Container>
       </section>
 
-      <CTASection />
+      <CTASection lang={lang} dict={dict} />
     </>
   );
 }

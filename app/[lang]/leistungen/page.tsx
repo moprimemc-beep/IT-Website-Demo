@@ -7,24 +7,34 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { CTASection } from "@/components/sections/CTASection";
-import { SERVICES } from "@/data/services";
+import { getServices } from "@/data/services";
+import { getDictionary } from "@/dictionaries";
+import { localizeHref, getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Leistungen",
-  description:
-    "Softwareentwicklung, Cloud Solutions, Cyber Security, KI & Automatisierung und IT Consulting – die fünf Leistungsbereiche von Nexora Systems.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function LeistungenPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.leistungen.metaTitle,
+    description: dict.pages.leistungen.metaDescription,
+    alternates: getAlternates("/leistungen", SITE.url),
+  };
+}
+
+export default async function LeistungenPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const services = getServices(lang);
+  const t = dict.pages.leistungen;
+
   return (
     <>
-      <PageHeader
-        eyebrow="Leistungen"
-        title="Ein System aus fünf Leistungsbereichen."
-        description="Jeder Bereich lässt sich einzeln beauftragen oder als Gesamtsystem kombinieren – abgestimmt auf Ihre bestehende Infrastruktur und Ihre Ziele."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
-      {SERVICES.map((service, index) => {
+      {services.map((service, index) => {
         const isEven = index % 2 === 1;
         return (
           <section
@@ -42,7 +52,7 @@ export default function LeistungenPage() {
                   <div className="relative overflow-hidden rounded-lg border border-border-soft shadow-panel">
                     <Image
                       src={service.image}
-                      alt={`${service.name} bei Nexora Systems`}
+                      alt={service.name}
                       width={1536}
                       height={1024}
                       sizes="(min-width: 1024px) 46vw, 100vw"
@@ -52,7 +62,9 @@ export default function LeistungenPage() {
                 </Reveal>
 
                 <Reveal delay={0.1}>
-                  <SectionLabel>Leistung {String(index + 1).padStart(2, "0")}</SectionLabel>
+                  <SectionLabel>
+                    {t.serviceLabel} {String(index + 1).padStart(2, "0")}
+                  </SectionLabel>
                   <div className="mt-4 flex items-center gap-3">
                     <service.icon aria-hidden className="size-8 text-accent" />
                     <h2 className="font-heading text-2xl font-semibold text-paper sm:text-3xl">
@@ -82,8 +94,8 @@ export default function LeistungenPage() {
                   </div>
 
                   <div className="mt-8">
-                    <Button href="/kontakt" variant="secondary">
-                      {service.name} anfragen
+                    <Button href={localizeHref(lang, "/kontakt")} variant="secondary">
+                      {t.requestLabel} {service.name}
                     </Button>
                   </div>
                 </Reveal>
@@ -93,10 +105,7 @@ export default function LeistungenPage() {
         );
       })}
 
-      <CTASection
-        title="Welche Leistung passt zu Ihrem Vorhaben?"
-        description="Wir sprechen mit Ihnen über Ihre bestehende Systemlandschaft und empfehlen einen realistischen nächsten Schritt."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

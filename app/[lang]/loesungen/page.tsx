@@ -6,37 +6,48 @@ import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { CTASection } from "@/components/sections/CTASection";
-import { SERVICES } from "@/data/services";
-import { INDUSTRIES } from "@/data/industries";
+import { getServices } from "@/data/services";
+import { getIndustries } from "@/data/industries";
+import { getDictionary } from "@/dictionaries";
+import { localizeHref, getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Lösungen",
-  description:
-    "Lösungen von Nexora Systems für Mittelstand, Industrie, Gesundheitswesen, Logistik, Start-ups und öffentliche Einrichtungen.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function LoesungenPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.loesungen.metaTitle,
+    description: dict.pages.loesungen.metaDescription,
+    alternates: getAlternates("/loesungen", SITE.url),
+  };
+}
+
+export default async function LoesungenPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const services = getServices(lang);
+  const industries = getIndustries(lang);
+  const t = dict.pages.loesungen;
+
   return (
     <>
-      <PageHeader
-        eyebrow="Lösungen"
-        title="Für Teams, die verlässliche Systeme brauchen."
-        description="Ob Cloud-Infrastruktur, Sicherheitskonzept oder individuelle Software: Wir bringen Lösungsbereiche zusammen, statt Einzelprojekte isoliert zu betrachten."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
       <section className="border-b border-border-soft bg-bg-deep py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Lösungsbereiche</SectionLabel>
+            <SectionLabel>{t.areasEyebrow}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Fünf Bereiche, ein System.
+              {t.areasTitle}
             </h2>
           </Reveal>
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {SERVICES.map((service, index) => (
+            {services.map((service, index) => (
               <Reveal key={service.slug} delay={index * 0.06}>
                 <Link
-                  href={`/leistungen#${service.slug}`}
+                  href={localizeHref(lang, `/leistungen#${service.slug}`)}
                   className="group flex h-full flex-col rounded-lg border border-border-soft bg-surface/50 p-6 transition-colors hover:border-accent/50"
                 >
                   <service.icon aria-hidden className="size-7 text-accent" />
@@ -54,17 +65,14 @@ export default function LoesungenPage() {
       <section className="border-b border-border-soft bg-bg-base py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Branchen</SectionLabel>
+            <SectionLabel>{t.industriesEyebrow}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Wo Nexora Systems zu Hause ist.
+              {t.industriesTitle}
             </h2>
-            <p className="mt-4 max-w-2xl text-paper-muted">
-              Unsere Projekte unterscheiden sich stark – die Branchen, in denen wir am häufigsten
-              arbeiten, haben sich über die letzten Jahre herauskristallisiert.
-            </p>
+            <p className="mt-4 max-w-2xl text-paper-muted">{t.industriesIntro}</p>
           </Reveal>
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {INDUSTRIES.map((industry, index) => (
+            {industries.map((industry, index) => (
               <Reveal key={industry.name} delay={index * 0.06}>
                 <Card className="h-full">
                   <h3 className="font-heading text-lg font-semibold text-paper">{industry.name}</h3>
@@ -76,10 +84,7 @@ export default function LoesungenPage() {
         </Container>
       </section>
 
-      <CTASection
-        title="Passt Ihre Branche nicht genau dazu?"
-        description="Kein Problem – sprechen Sie uns an. Wir sagen ehrlich, ob und wie wir unterstützen können."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

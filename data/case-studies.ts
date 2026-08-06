@@ -1,9 +1,13 @@
 import type { CaseStudy } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
 // Hinweis: Nexora Systems ist ein fiktives Unternehmen. Alle Referenzkunden,
 // Projekte und Ergebnisse in dieser Datei sind frei erfunden und dienen
 // ausschließlich der Demonstration dieser Website-Vorlage.
-export const CASE_STUDIES: CaseStudy[] = [
+// Note: Nexora Systems is a fictional company. All reference clients,
+// projects and results in this file are made up and exist solely to
+// demonstrate this website template.
+const de: CaseStudy[] = [
   {
     slug: "technova-cloud-migration",
     client: "TechNova AG",
@@ -65,3 +69,70 @@ export const CASE_STUDIES: CaseStudy[] = [
     image: "/images/office-lounge.png",
   },
 ];
+
+const en: CaseStudy[] = [
+  {
+    slug: "technova-cloud-migration",
+    client: "TechNova AG",
+    industry: "Industry",
+    title: "Migrating a grown server landscape to the cloud",
+    description:
+      "TechNova had run its production systems on physical infrastructure across three sites for years. Nexora Systems analyzed the system landscape, planned a phased migration to Microsoft Azure, and carried it out without any production downtime.",
+    technologies: ["Microsoft Azure", "Cloud migration", "DevOps"],
+    result:
+      "Consolidated infrastructure in a single cloud location with unified monitoring and predictable operating costs.",
+    image: "/images/server-room.png",
+  },
+  {
+    slug: "greenlog-prozessautomatisierung",
+    client: "GreenLog Solutions",
+    industry: "Logistics",
+    title: "Automating document processing in freight operations",
+    description:
+      "For GreenLog, we built a system for the automated capture and verification of freight documents, reducing manual data-entry steps in day-to-day operations.",
+    technologies: ["Document automation", "Machine learning", "API development"],
+    result:
+      "Noticeably less manual data entry in daily operations and faster turnaround on standard processes.",
+    image: "/images/office-devices-skyline.png",
+  },
+  {
+    slug: "medisoft-plattform",
+    client: "MediSoft Europe",
+    industry: "Healthcare",
+    title: "A custom platform for internal data management",
+    description:
+      "MediSoft Europe needed a secure, internally operated platform for structured management of sensitive specialist data. Nexora Systems developed the architecture, access model, and application together with the MediSoft team.",
+    technologies: ["Business software", "Security audits", "Private cloud"],
+    result:
+      "A central, role-based platform that reflects existing processes instead of complicating them.",
+    image: "/images/security-shield.png",
+  },
+  {
+    slug: "autovision-devops",
+    client: "AutoVision Systems",
+    industry: "Industry",
+    title: "Introducing a DevOps structure for software development",
+    description:
+      "AutoVision Systems wanted to shorten release cycles and clarify responsibilities between development and operations. Nexora Systems designed a DevOps structure and supported the internal team through the transition.",
+    technologies: ["DevOps", "IT project management", "Cloud migration"],
+    result:
+      "Shorter, more predictable release cycles and a clearly documented split of responsibilities between teams.",
+    image: "/images/hero-laptop-code.png",
+  },
+  {
+    slug: "buildconnect-saas",
+    client: "BuildConnect GmbH",
+    industry: "Start-up",
+    title: "Building a scalable SaaS platform from the first release",
+    description:
+      "For the start-up BuildConnect, we built a multi-tenant SaaS platform for the construction industry from the ground up — with an architecture designed to grow from day one.",
+    technologies: ["SaaS products", "API development", "Microsoft Azure"],
+    result:
+      "A production-ready platform at market launch, built to handle growing user numbers without major architecture changes.",
+    image: "/images/office-lounge.png",
+  },
+];
+
+export function getCaseStudies(locale: Locale): CaseStudy[] {
+  return locale === "de" ? de : en;
+}
