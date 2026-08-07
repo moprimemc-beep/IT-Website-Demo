@@ -2,9 +2,11 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
-import { SITE, PRIMARY_CTA, SECONDARY_CTA } from "@/lib/constants";
+import { localizeHref, type Locale } from "@/lib/i18n";
+import { PRIMARY_CTA_HREF, SECONDARY_CTA_HREF } from "@/lib/constants";
+import type { Dictionary } from "@/types/dictionary";
 
-export function Hero() {
+export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <section className="grain-grid relative overflow-hidden bg-bg-deep pt-40 pb-24 sm:pt-48 sm:pb-32">
       <div
@@ -18,21 +20,20 @@ export function Hero() {
       <Container className="relative grid grid-cols-1 items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-paper-muted">
-            {SITE.shortName} · {SITE.industry} · Mannheim
+            {dict.hero.metaLine}
           </p>
           <h1 className="mt-6 font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-paper sm:text-5xl lg:text-6xl">
-            Zukunftssichere IT-Lösungen für moderne Unternehmen.
+            {dict.hero.headline}
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper-muted">
-            Von Cloud über Cybersecurity bis KI entwickeln wir digitale Lösungen, die
-            Unternehmen effizienter, sicherer und erfolgreicher machen.
+            {dict.hero.subtitle}
           </p>
           <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-            <Button href={PRIMARY_CTA.href} size="lg">
-              {PRIMARY_CTA.label}
+            <Button href={localizeHref(lang, PRIMARY_CTA_HREF)} size="lg">
+              {dict.hero.primaryCta}
             </Button>
-            <Button href={SECONDARY_CTA.href} variant="secondary" size="lg">
-              {SECONDARY_CTA.label}
+            <Button href={localizeHref(lang, SECONDARY_CTA_HREF)} variant="secondary" size="lg">
+              {dict.hero.secondaryCta}
             </Button>
           </div>
         </Reveal>
@@ -46,7 +47,7 @@ export function Hero() {
             <div className="relative overflow-hidden rounded-lg border border-border-strong shadow-panel">
               <Image
                 src="/images/hero-laptop-services.png"
-                alt="Laptop mit Übersicht der Nexora-Leistungsbereiche: Softwareentwicklung, Cloud, Cybersecurity, Data Management, Automatisierung und IT Consulting"
+                alt={dict.hero.imageAlt}
                 width={1536}
                 height={1024}
                 priority

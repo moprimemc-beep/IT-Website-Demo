@@ -36,35 +36,9 @@ export const SOCIAL = {
   instagram: "https://www.instagram.com/nexora.systems",
 } as const;
 
-export const NAV_LINKS = [
-  { label: "Leistungen", href: "/leistungen" },
-  { label: "Lösungen", href: "/loesungen" },
-  { label: "Referenzen", href: "/referenzen" },
-  { label: "Über uns", href: "/ueber-uns" },
-  { label: "Karriere", href: "/karriere" },
-  { label: "Insights", href: "/blog" },
-] as const;
-
-export const FOOTER_LINKS = {
-  leistungen: [
-    { label: "Individuelle Softwareentwicklung", href: "/leistungen#softwareentwicklung" },
-    { label: "Cloud Solutions", href: "/leistungen#cloud" },
-    { label: "Cyber Security", href: "/leistungen#security" },
-    { label: "KI & Automatisierung", href: "/leistungen#ki-automatisierung" },
-    { label: "IT Consulting", href: "/leistungen#consulting" },
-  ],
-  unternehmen: [
-    { label: "Über uns", href: "/ueber-uns" },
-    { label: "Referenzen", href: "/referenzen" },
-    { label: "Karriere", href: "/karriere" },
-    { label: "Insights", href: "/blog" },
-    { label: "Kontakt", href: "/kontakt" },
-  ],
-  rechtliches: [
-    { label: "Impressum", href: "/impressum" },
-    { label: "Datenschutz", href: "/datenschutz" },
-  ],
-} as const;
-
-export const PRIMARY_CTA = { label: "Jetzt beraten lassen", href: "/kontakt" } as const;
-export const SECONDARY_CTA = { label: "Leistungen entdecken", href: "/leistungen" } as const;
+// Nav labels, footer link labels and CTA labels live in dictionaries/*.ts
+// (locale-aware). Only the raw, locale-independent paths stay here. The
+// footer's service links are built from the localized SERVICES data itself
+// (see components/layout/Footer.tsx) rather than duplicated here.
+export const PRIMARY_CTA_HREF = "/kontakt";
+export const SECONDARY_CTA_HREF = "/leistungen";

@@ -3,21 +3,25 @@ import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/motion/Reveal";
-import { TESTIMONIALS } from "@/data/testimonials";
+import { getTestimonials } from "@/data/testimonials";
+import type { Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/types/dictionary";
 
-export function TestimonialsSection() {
+export function TestimonialsSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const testimonials = getTestimonials(lang);
+
   return (
     <section className="border-y border-border-soft bg-bg-base py-24 sm:py-28">
       <Container>
         <Reveal>
-          <SectionLabel>Stimmen unserer Kund:innen</SectionLabel>
+          <SectionLabel>{dict.testimonials.eyebrow}</SectionLabel>
           <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-            Was Zusammenarbeit mit Nexora bedeutet.
+            {dict.testimonials.title}
           </h2>
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {TESTIMONIALS.map((testimonial, index) => (
+          {testimonials.map((testimonial, index) => (
             <Reveal key={testimonial.author} delay={index * 0.08}>
               <Card className="flex h-full flex-col">
                 <Quote aria-hidden className="size-6 text-primary" />

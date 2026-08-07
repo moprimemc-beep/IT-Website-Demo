@@ -1,6 +1,7 @@
 import type { FaqItem } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
-export const FAQ: FaqItem[] = [
+const de: FaqItem[] = [
   {
     question: "Für welche Unternehmensgrößen arbeitet Nexora Systems?",
     answer:
@@ -27,3 +28,35 @@ export const FAQ: FaqItem[] = [
       "Am einfachsten über unser Kontaktformular oder direkt per E-Mail bzw. Telefon. Wir melden uns in der Regel innerhalb weniger Werktage zurück.",
   },
 ];
+
+const en: FaqItem[] = [
+  {
+    question: "What size companies does Nexora Systems work with?",
+    answer:
+      "We work mainly with mid-sized companies, start-ups, and organizations in industry, healthcare, logistics, and the public sector. Project size is based on actual need, not a minimum volume.",
+  },
+  {
+    question: "What does a typical project look like?",
+    answer:
+      "An initial conversation is followed by an analysis phase, where we get to understand your systems and goals. We then develop a concept, implement it in agreed stages, and continue to support you after go-live.",
+  },
+  {
+    question: "Do you offer ongoing support after a project wraps up?",
+    answer:
+      "Yes. Many of our clients continue using our managed security and support offerings even after the original project is complete.",
+  },
+  {
+    question: "Do you work with a specific cloud platform?",
+    answer:
+      "We specialize in Microsoft Azure and Amazon AWS, and we advise independently of which platform best fits your existing infrastructure and requirements.",
+  },
+  {
+    question: "How can I request a project or a consultation?",
+    answer:
+      "The easiest way is through our contact form, or directly by email or phone. We usually get back to you within a few business days.",
+  },
+];
+
+export function getFaq(locale: Locale): FaqItem[] {
+  return locale === "de" ? de : en;
+}

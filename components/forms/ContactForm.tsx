@@ -1,35 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { contactSchema, type ContactFormValues } from "@/lib/validations";
+import { getContactSchema, type ContactFormValues } from "@/lib/validations";
 import { cn } from "@/lib/utils";
+import { localizeHref, type Locale } from "@/lib/i18n";
 import { ButtonEl } from "@/components/ui/Button";
-
-const SUBJECTS = [
-  "Individuelle Softwareentwicklung",
-  "Cloud Solutions",
-  "Cyber Security",
-  "KI & Automatisierung",
-  "IT Consulting",
-  "Sonstiges",
-];
+import type { Dictionary } from "@/types/dictionary";
 
 const inputClass =
   "w-full rounded-md border border-border-soft bg-white/[0.03] px-4 py-3 text-paper placeholder:text-paper-muted/60 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
-export function ContactForm() {
+export function ContactForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const t = dict.pages.kontakt.form;
+  const schema = useMemo(() => getContactSchema(dict), [dict]);
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: { subject: SUBJECTS[0] },
+    resolver: zodResolver(schema),
+    defaultValues: { subject: t.subjects[0] },
   });
 
   const onSubmit = async (values: ContactFormValues) => {
@@ -56,11 +52,8 @@ export function ContactForm() {
       >
         <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
         <div>
-          <p className="font-heading font-semibold">Nachricht empfangen.</p>
-          <p className="mt-1 text-sm text-paper-muted">
-            Vielen Dank für Ihre Anfrage. Wir melden uns in der Regel innerhalb weniger
-            Werktage bei Ihnen zurück.
-          </p>
+          <p className="font-heading font-semibold">{t.successTitle}</p>
+          <p className="mt-1 text-sm text-paper-muted">{t.successText}</p>
         </div>
       </div>
     );
@@ -71,7 +64,7 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-paper">
-            Name <span className="text-primary">*</span>
+            {t.nameLabel} <span className="text-primary">*</span>
           </label>
           <input
             id="name"
@@ -91,7 +84,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="company" className="mb-1.5 block text-sm font-medium text-paper">
-            Unternehmen
+            {t.companyLabel}
           </label>
           <input
             id="company"
@@ -104,7 +97,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-paper">
-            E-Mail <span className="text-primary">*</span>
+            {t.emailLabel} <span className="text-primary">*</span>
           </label>
           <input
             id="email"
@@ -124,7 +117,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-paper">
-            Telefon
+            {t.phoneLabel}
           </label>
           <input
             id="phone"
@@ -138,10 +131,10 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="subject" className="mb-1.5 block text-sm font-medium text-paper">
-          Anliegen <span className="text-primary">*</span>
+          {t.subjectLabel} <span className="text-primary">*</span>
         </label>
         <select id="subject" className={cn(inputClass, "appearance-none")} {...register("subject")}>
-          {SUBJECTS.map((subject) => (
+          {t.subjects.map((subject) => (
             <option key={subject} value={subject} className="bg-bg-base">
               {subject}
             </option>
@@ -151,7 +144,7 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-paper">
-          Nachricht <span className="text-primary">*</span>
+          {t.messageLabel} <span className="text-primary">*</span>
         </label>
         <textarea
           id="message"
@@ -184,12 +177,11 @@ export function ContactForm() {
           {...register("privacy")}
         />
         <label htmlFor="privacy" className="text-sm text-paper-muted">
-          Ich habe die{" "}
-          <a href="/datenschutz" className="text-accent underline underline-offset-2">
-            Datenschutzerklärung
+          {t.privacyPrefix}{" "}
+          <a href={localizeHref(lang, "/datenschutz")} className="text-accent underline underline-offset-2">
+            {t.privacyLinkText}
           </a>{" "}
-          gelesen und bin mit der Verarbeitung meiner Daten zur Bearbeitung meiner Anfrage
-          einverstanden. <span className="text-primary">*</span>
+          {t.privacySuffix} <span className="text-primary">*</span>
         </label>
       </div>
       {errors.privacy ? (
@@ -201,14 +193,13 @@ export function ContactForm() {
       {status === "error" ? (
         <div className="flex items-start gap-3 rounded-md border border-red-500/40 bg-red-500/10 p-4 text-sm text-paper">
           <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-red-400" />
-          Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder
-          schreiben Sie uns direkt per E-Mail.
+          {t.errorText}
         </div>
       ) : null}
 
       <ButtonEl type="submit" disabled={isSubmitting} size="lg" className="w-full sm:w-auto">
         {isSubmitting ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
-        {isSubmitting ? "Wird gesendet…" : "Nachricht senden"}
+        {isSubmitting ? t.submitting : t.submit}
       </ButtonEl>
     </form>
   );

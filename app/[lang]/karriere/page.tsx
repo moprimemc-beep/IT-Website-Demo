@@ -7,33 +7,44 @@ import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { CTASection } from "@/components/sections/CTASection";
-import { JOBS, BENEFITS } from "@/data/jobs";
+import { getJobs, getBenefits } from "@/data/jobs";
+import { getDictionary } from "@/dictionaries";
+import { localizeHref, getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Karriere",
-  description:
-    "Offene Stellen bei Nexora Systems in Mannheim: Softwareentwicklung, Cloud, Cyber Security, DevOps und Design.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function KarrierePage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.karriere.metaTitle,
+    description: dict.pages.karriere.metaDescription,
+    alternates: getAlternates("/karriere", SITE.url),
+  };
+}
+
+export default async function KarrierePage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const jobs = getJobs(lang);
+  const benefits = getBenefits(lang);
+  const t = dict.pages.karriere;
+
   return (
     <>
-      <PageHeader
-        eyebrow="Karriere"
-        title="Arbeiten an Systemen, die etwas bewegen."
-        description="Wir suchen Menschen, die technische Verantwortung übernehmen wollen – in einem Team, das kurze Wege und klare Meinungen schätzt."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
       <section className="border-b border-border-soft bg-bg-deep py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Benefits</SectionLabel>
+            <SectionLabel>{t.benefitsEyebrow}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Was wir bieten.
+              {t.benefitsTitle}
             </h2>
           </Reveal>
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {BENEFITS.map((benefit, index) => (
+            {benefits.map((benefit, index) => (
               <Reveal key={benefit.name} delay={index * 0.06}>
                 <Card className="h-full">
                   <benefit.icon aria-hidden className="size-7 text-accent" />
@@ -51,16 +62,16 @@ export default function KarrierePage() {
       <section className="bg-bg-base py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Offene Stellen</SectionLabel>
+            <SectionLabel>{t.openPositionsEyebrow}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Aktuell gesucht.
+              {t.openPositionsTitle}
             </h2>
           </Reveal>
           <div className="mt-12 divide-y divide-border-soft border-y border-border-soft">
-            {JOBS.map((job, index) => (
+            {jobs.map((job, index) => (
               <Reveal key={job.slug} delay={index * 0.04}>
                 <Link
-                  href={`/karriere/${job.slug}`}
+                  href={localizeHref(lang, `/karriere/${job.slug}`)}
                   className="group flex flex-col gap-3 py-6 transition-colors hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:px-4"
                 >
                   <div>
@@ -78,7 +89,7 @@ export default function KarrierePage() {
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-paper">
-                    Details
+                    {t.detailsLabel}
                     <ArrowUpRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </Link>
@@ -88,10 +99,7 @@ export default function KarrierePage() {
         </Container>
       </section>
 
-      <CTASection
-        title="Keine passende Stelle dabei?"
-        description="Initiativbewerbungen lesen wir genauso aufmerksam – schreiben Sie uns einfach."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

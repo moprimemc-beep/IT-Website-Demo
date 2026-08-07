@@ -2,9 +2,10 @@
 
 Vollständige, produktionsreife Unternehmenswebsite für **Nexora Systems GmbH**,
 ein fiktives deutsches IT-Unternehmen (Softwareentwicklung, Cloud, Cyber
-Security, KI & Automatisierung, IT Consulting). Dieses Projekt ist eine Demo /
-Vorlage — siehe [Wichtiger Hinweis](#wichtiger-hinweis-fiktives-unternehmen)
-und die [Launch-Checkliste](#launch-checkliste) unten, bevor irgendetwas davon
+Security, KI & Automatisierung, IT Consulting). Zweisprachig (Englisch/
+Deutsch). Dieses Projekt ist eine Demo / Vorlage — siehe
+[Wichtiger Hinweis](#wichtiger-hinweis-fiktives-unternehmen) und die
+[Launch-Checkliste](#launch-checkliste) unten, bevor irgendetwas davon
 produktiv geschaltet wird.
 
 ## Wichtiger Hinweis: fiktives Unternehmen
@@ -21,7 +22,7 @@ Prüfung und Ersatz durch echte, verifizierte Daten live geschaltet werden.
 - **TypeScript**
 - **Tailwind CSS v4** (CSS-basierte Theme-Tokens in `app/globals.css`)
 - **Framer Motion** (Scroll-Reveal-Animationen, respektiert `prefers-reduced-motion`)
-- **React Hook Form + Zod** (Kontaktformular-Validierung)
+- **React Hook Form + Zod** (Kontaktformular-Validierung, lokalisierte Fehlermeldungen)
 - **Lucide React** (Icons; Social-/Markenicons sind selbst gebaut, siehe unten)
 
 ## Erste Schritte
@@ -34,29 +35,76 @@ npm run build     # Produktions-Build (Turbopack)
 npm run start     # Produktions-Server nach dem Build
 ```
 
+Standardmäßig zeigt die Seite Englisch (`/`, `/leistungen`, …). Die deutsche
+Version liegt unter `/de` (`/de`, `/de/leistungen`, …). Ein Sprachumschalter
+ist in der Desktop-Navigation und im mobilen Menü sichtbar.
+
+## Internationalisierung (i18n)
+
+- **Routing**: Englisch ist die Standardsprache und bleibt in der URL
+  unpräfixiert (`/leistungen`). `proxy.ts` schreibt unpräfixierte Anfragen
+  intern auf `/en/...` um (`NextResponse.rewrite`), sodass die Adresszeile
+  sauber bleibt. Deutsch ist explizit unter `/de/...` erreichbar und läuft
+  unverändert durch. Beide Varianten werden von derselben Routendatei unter
+  `app/[lang]/...` bedient (`lang` ist `"en"` oder `"de"`).
+- **Statische Asset-Falle**: Der Proxy-Matcher schließt alles mit einem
+  Punkt im letzten Pfadsegment aus (`.*\..*`), damit `public/images/*`,
+  `public/logo/*`, Favicons usw. **nicht** versehentlich mit umgeschrieben
+  werden. Beim Ändern des Matchers in `proxy.ts` unbedingt gegen echte
+  Bild-URLs testen.
+- **Inhalte**: UI-Textbausteine (Navigation, Buttons, Sektionsüberschriften,
+  Formular-/Fehlertexte, Rechtstexte) liegen in `dictionaries/en.ts` und
+  `dictionaries/de.ts`, typisiert über `types/dictionary.ts`. Fachliche
+  Inhalte (Leistungen, Team, Jobs, Blogartikel, Referenzen, FAQ, …) liegen
+  in `data/*.ts` als `getX(locale)`-Funktionen mit vollständig separaten
+  englischen und deutschen Texten (keine automatische Übersetzung).
+- **Interne Links**: `lib/i18n.ts` stellt `localizeHref(locale, path)`
+  bereit, das auf Deutsch automatisch `/de` voranstellt. Alle internen
+  `<Link>`s in Navbar, Footer und den Seiten nutzen diese Funktion, damit
+  man beim Sprachwechsel nie unbeabsichtigt auf die andere Sprachversion
+  springt.
+- **Sprachumschalter**: `components/layout/LanguageSwitcher.tsx` liest den
+  aktuellen Pfad über `usePathname()` und berechnet daraus die Alternative
+  in der jeweils anderen Sprache — bleibt also auf der aktuellen Seite,
+  nicht auf der Startseite.
+- **404-Seiten**: Da das Root-Layout unter dem dynamischen Segment
+  `app/[lang]/layout.tsx` liegt, gibt es keine einzelne statische
+  Root-Layout-Datei, aus der Next.js automatisch eine 404-Seite komponieren
+  könnte. Deshalb zwei Dateien: `app/global-not-found.tsx` (für URLs, die
+  keiner Route entsprechen; braucht das experimentelle
+  `globalNotFound`-Flag in `next.config.ts` und liefert ein komplett
+  eigenständiges `<html>`-Dokument) und `app/[lang]/not-found.tsx` (für
+  explizite `notFound()`-Aufrufe innerhalb bereits gematchter Routen, z. B.
+  unbekannter Blog-/Job-Slug). Beide lesen die Sprache aus dem von
+  `proxy.ts` gesetzten `x-locale`-Header, da `not-found`-Dateien keine
+  Routen-Params erhalten.
+- **SEO**: Jede Seite liefert über `getAlternates()` (`lib/i18n.ts`)
+  `hreflang`-Alternates für beide Sprachen plus `x-default`.
+  `app/sitemap.ts` listet alle Seiten in beiden Sprachvarianten.
+
 ## Projektstruktur
 
 ```
-app/                    Next.js App Router: Seiten, Layout, Metadaten-Routen
-  leistungen/            Leistungen (5 Bereiche, Anchor-Sections)
-  loesungen/             Lösungen nach Bereich & Branche
-  ueber-uns/              Mission, Vision, Werte, Team, Standort
-  referenzen/            Case Studies
-  karriere/               Stellenübersicht + [slug] Detailseiten
-  blog/                   Insights-Übersicht + [slug] Artikel
-  kontakt/                Kontaktseite + Formular
-  impressum/, datenschutz/  Rechtliche Seiten
+app/
+  [lang]/                Alle Seiten (Home, Leistungen, Lösungen, Über uns,
+                          Referenzen, Karriere (+ [slug]), Blog (+ [slug]),
+                          Kontakt, Impressum, Datenschutz), layout.tsx,
+                          not-found.tsx
   api/contact/            Formular-Endpunkt (siehe Formular-Konfiguration)
-  sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx
+  global-not-found.tsx    404 für komplett unbekannte URLs (eigenes <html>)
+  sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, globals.css
+  favicon.ico, icon.png, apple-icon.png
+proxy.ts                 Locale-Rewrite (Next.js "Proxy", ehem. Middleware)
+dictionaries/            en.ts, de.ts, index.ts – UI-Textbausteine
 components/
   ui/                    Button, Card, Accordion, Container, Section, SocialIcons …
-  layout/                Navbar, Footer
-  sections/              Wiederverwendbare Seitenabschnitte (Hero, CTA, Stats …)
+  layout/                Navbar, Footer, LanguageSwitcher
+  sections/               Wiederverwendbare Seitenabschnitte (Hero, CTA, Stats …)
   forms/                 ContactForm
   motion/                 Reveal (Scroll-Animation)
-data/                    Strukturierte Inhalte (Services, Team, Jobs, Blog, …)
-lib/                     Konstanten, Fonts, Utils, Zod-Validierung
-types/                   Gemeinsame TypeScript-Typen
+data/                    Strukturierte, zweisprachige Inhalte (getX(locale))
+lib/                     Konstanten, Fonts, Utils, i18n-Helfer, Zod-Validierung
+types/                   Gemeinsame TypeScript-Typen inkl. Dictionary-Schema
 public/images/           Bereitgestellte Bilder
 public/logo/             Logo-Varianten (siehe unten)
 ```
@@ -101,11 +149,11 @@ oder generierten Platzhalterbilder verwendet.
 ## Formular-Konfiguration
 
 Das Kontaktformular (`components/forms/ContactForm.tsx`) validiert Eingaben
-clientseitig (React Hook Form + Zod) und serverseitig erneut in
-`app/api/contact/route.ts`. In dieser Demo **protokolliert** die Route
-eingehende Anfragen serverseitig (`console.info`), verschickt aber noch keine
-echte E-Mail. Vor dem Livegang muss dort ein echter Versanddienst angebunden
-werden, z. B.:
+clientseitig (React Hook Form + Zod, lokalisierte Fehlermeldungen) und
+serverseitig erneut in `app/api/contact/route.ts`. In dieser Demo
+**protokolliert** die Route eingehende Anfragen serverseitig
+(`console.info`), verschickt aber noch keine echte E-Mail. Vor dem Livegang
+muss dort ein echter Versanddienst angebunden werden, z. B.:
 
 ```ts
 // app/api/contact/route.ts
@@ -117,57 +165,67 @@ eingebaut.
 
 ## Mobile Viewport / Zoom-Sperre
 
-`app/layout.tsx` exportiert `viewport` mit `maximumScale: 1, userScalable: false`,
-wie im Design-Briefing gefordert. **Bekannter Zielkonflikt:** Das deaktiviert
-Pinch-to-Zoom, was automatisierte Accessibility-Prüfungen (axe-core,
-Lighthouse) als WCAG-2.1-Verstoß (SC 1.4.4/1.4.10) melden. Dies ist eine
-bewusste, im Briefing explizit vorgegebene Design-Entscheidung — vor dem
-Launch abwägen, ob sie beibehalten werden soll.
+`app/[lang]/layout.tsx` exportiert `viewport` mit `maximumScale: 1,
+userScalable: false`, wie im Design-Briefing gefordert. **Bekannter
+Zielkonflikt:** Das deaktiviert Pinch-to-Zoom, was automatisierte
+Accessibility-Prüfungen (axe-core, Lighthouse) als WCAG-2.1-Verstoß (SC
+1.4.4/1.4.10) melden. Dies ist eine bewusste, im Briefing explizit
+vorgegebene Design-Entscheidung — vor dem Launch abwägen, ob sie
+beibehalten werden soll.
 
 ## SEO
 
-- Pro Seite eigene `metadata` (Title-Template, Description).
+- Pro Seite eigene `metadata` (Title-Template, Description, `hreflang`-Alternates).
 - `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts` generieren die
-  jeweiligen Dateien automatisch aus den Inhaltsdaten.
+  jeweiligen Dateien automatisch aus den Inhaltsdaten, für beide Sprachen.
 - `app/opengraph-image.tsx` generiert dynamisch ein OG-Bild mit Logo, Titel
-  und Claim (`next/og`).
+  und Claim (`next/og`); der Claim ist bewusst zweisprachig-neutral
+  (englischer Markenslogan, wie im Briefing vorgegeben).
 - `SITE.url` in `lib/constants.ts` ist aktuell ein Platzhalter
   (`https://www.nexora-systems.de`) — vor Launch auf die echte Domain setzen.
+- Bekannte kosmetische Build-Warnung: „metadataBase property … is not set"
+  für die root-level Spezialdateien (`opengraph-image`, Icons), da
+  `metadataBase` in `app/[lang]/layout.tsx` steht und diese Dateien außerhalb
+  des `[lang]`-Baums liegen. Betrifft nicht die eigentlichen Seiten, nur die
+  Warnung beim Build.
 
 ## Accessibility
 
 Automatisiert mit axe-core gegen alle Seiten geprüft (Desktop + mobiles
-Menü): keine WCAG-2A/2AA-Verstöße außer der oben dokumentierten,
-absichtlichen Zoom-Sperre. Skip-Link, Fokus-Management im mobilen Menü
-(Escape schließt, Fokus kehrt zum Menü-Button zurück), sichtbare Focus-States
-und `prefers-reduced-motion`-Unterstützung sind implementiert und getestet.
+Menü, beide Sprachen, inkl. 404-Varianten): keine WCAG-2A/2AA-Verstöße außer
+der oben dokumentierten, absichtlichen Zoom-Sperre. Skip-Link,
+Fokus-Management im mobilen Menü (Escape schließt, Fokus kehrt zum
+Menü-Button zurück), sichtbare Focus-States und
+`prefers-reduced-motion`-Unterstützung sind implementiert und getestet.
 
 ## Rechtliche Hinweise (Impressum/Datenschutz)
 
 Handelsregisternummer, USt-IdNr., Social-Media-URLs und weitere rechtlich
 relevante Angaben sind **fiktive Platzhalterdaten** (klar als solche auf den
-Seiten vermerkt). Vor einem echten Launch müssen sie durch geprüfte, korrekte
-Angaben ersetzt werden.
+Seiten vermerkt, in beiden Sprachen). Vor einem echten Launch müssen sie
+durch geprüfte, korrekte Angaben ersetzt werden.
 
 ## Launch-Checkliste
 
 - [ ] Echte Domain festlegen und `SITE.url` in `lib/constants.ts` anpassen
-- [ ] Canonical-URL/OpenGraph-Vorschau mit echter Domain prüfen
+- [ ] Canonical-URL/OpenGraph-Vorschau mit echter Domain prüfen (beide Sprachen)
 - [ ] Echte Social-Media-URLs hinterlegen (`lib/constants.ts` → `SOCIAL`) oder Links entfernen
-- [ ] Impressum-Angaben (Handelsregister, USt-ID) durch geprüfte Daten ersetzen
+- [ ] Impressum-Angaben (Handelsregister, USt-ID) durch geprüfte Daten ersetzen (beide Sprachen)
 - [ ] Datenschutzerklärung rechtlich prüfen (Hosting-Anbieter, ggf. Tracking)
 - [ ] Bildrechte der verwendeten Bilder verifizieren
 - [ ] Alle im Briefing fiktiven Angaben (Kennzahlen, Zertifizierungen, Referenzen, Team) durch reale Daten ersetzen oder als Beispielinhalt kennzeichnen
 - [ ] Formularversand an echten E-Mail-/CRM-Dienst anbinden (`app/api/contact/route.ts`)
 - [ ] Spam-Schutz über Honeypot hinaus erweitern (z. B. Rate-Limiting, reCAPTCHA), falls nötig
-- [ ] Zoom-Sperre (`app/layout.tsx` → `viewport`) bewusst bestätigen oder entfernen
+- [ ] Zoom-Sperre (`app/[lang]/layout.tsx` → `viewport`) bewusst bestätigen oder entfernen
 - [ ] Favicon/App-Icons in echter Umgebung (verschiedene Browser/OS) prüfen
 - [ ] `sitemap.xml` / `robots.txt` nach Domain-Wechsel erneut prüfen
-- [ ] Mobile Darstellung und vertikales Scrollen auf echten Geräten testen
+- [ ] Mobile Darstellung und vertikales Scrollen auf echten Geräten testen (beide Sprachen)
 - [ ] Tracking/Analytics nur nach rechtlicher Freigabe aktivieren
+- [ ] Ggf. weitere Sprachen oder Domain-basiertes statt Pfad-basiertes i18n-Routing evaluieren
+- [ ] `experimental.globalNotFound`-Flag (next.config.ts) im Blick behalten, falls es in einer künftigen Next.js-Version stabilisiert/geändert wird
 
 ## Deployment (Vercel)
 
 Das Projekt ist ohne weitere Konfiguration auf [Vercel](https://vercel.com)
-deploybar: Repository verbinden, Framework „Next.js“ wird automatisch
+deploybar: Repository verbinden, Framework „Next.js" wird automatisch
 erkannt, Build-Command `next build`, Output automatisch.

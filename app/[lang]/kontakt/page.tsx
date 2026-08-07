@@ -6,34 +6,42 @@ import { Accordion } from "@/components/ui/Accordion";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { CONTACT } from "@/lib/constants";
-import { FAQ } from "@/data/faq";
+import { CONTACT, SITE } from "@/lib/constants";
+import { getFaq } from "@/data/faq";
+import { getDictionary } from "@/dictionaries";
+import { getAlternates, resolveLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Kontakt",
-  description:
-    "Kontaktieren Sie Nexora Systems in Mannheim – per Telefon, E-Mail oder über unser Kontaktformular.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function KontaktPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.kontakt.metaTitle,
+    description: dict.pages.kontakt.metaDescription,
+    alternates: getAlternates("/kontakt", SITE.url),
+  };
+}
+
+export default async function KontaktPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const faq = getFaq(lang);
+  const t = dict.pages.kontakt;
   const mapsQuery = encodeURIComponent(
     `${CONTACT.address.line1}, ${CONTACT.address.line2}, ${CONTACT.address.line3}`
   );
 
   return (
     <>
-      <PageHeader
-        eyebrow="Kontakt"
-        title="Lassen Sie uns über Ihr System sprechen."
-        description="Ob konkretes Projekt oder erste Idee – schreiben Sie uns, wir melden uns innerhalb weniger Werktage zurück."
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
 
       <section className="bg-bg-deep py-24">
         <Container className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1.3fr]">
           <Reveal>
             <div className="space-y-8">
               <div>
-                <SectionLabel>Adresse</SectionLabel>
+                <SectionLabel>{t.addressLabel}</SectionLabel>
                 <div className="mt-3 flex items-start gap-3 text-paper">
                   <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
                   <address className="not-italic text-paper-muted">
@@ -47,7 +55,7 @@ export default function KontaktPage() {
               </div>
 
               <div>
-                <SectionLabel>Telefon</SectionLabel>
+                <SectionLabel>{t.phoneLabel}</SectionLabel>
                 <a
                   href={CONTACT.phoneHref}
                   className="mt-3 flex items-center gap-3 text-paper hover:text-accent"
@@ -58,7 +66,7 @@ export default function KontaktPage() {
               </div>
 
               <div>
-                <SectionLabel>E-Mail</SectionLabel>
+                <SectionLabel>{t.emailLabel}</SectionLabel>
                 <a
                   href={CONTACT.emailHref}
                   className="mt-3 flex items-center gap-3 text-paper hover:text-accent"
@@ -70,12 +78,12 @@ export default function KontaktPage() {
                   href={CONTACT.supportHref}
                   className="mt-2 flex items-center gap-3 pl-8 text-sm text-paper-muted hover:text-accent"
                 >
-                  {CONTACT.support} (Support)
+                  {CONTACT.support} {t.supportSuffix}
                 </a>
               </div>
 
               <div>
-                <SectionLabel>Öffnungszeiten</SectionLabel>
+                <SectionLabel>{t.hoursLabel}</SectionLabel>
                 <div className="mt-3 flex items-center gap-3 text-paper-muted">
                   <Clock aria-hidden className="size-5 text-accent" />
                   {CONTACT.hours}
@@ -88,7 +96,7 @@ export default function KontaktPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-between rounded-md border border-border-soft bg-surface/50 px-5 py-4 text-sm text-paper-muted transition-colors hover:border-accent/50 hover:text-paper"
               >
-                Standort in Google Maps öffnen
+                {t.mapsLink}
                 <MapPin aria-hidden className="size-4" />
               </a>
             </div>
@@ -96,7 +104,7 @@ export default function KontaktPage() {
 
           <Reveal delay={0.1}>
             <div className="rounded-lg border border-border-soft bg-surface/40 p-6 sm:p-8">
-              <ContactForm />
+              <ContactForm lang={lang} dict={dict} />
             </div>
           </Reveal>
         </Container>
@@ -105,13 +113,13 @@ export default function KontaktPage() {
       <section className="border-t border-border-soft bg-bg-base py-24">
         <Container className="max-w-3xl">
           <Reveal>
-            <SectionLabel>Häufige Fragen</SectionLabel>
+            <SectionLabel>{t.faqEyebrow}</SectionLabel>
             <h2 className="mt-4 font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Bevor Sie schreiben.
+              {t.faqTitle}
             </h2>
           </Reveal>
           <div className="mt-10">
-            <Accordion items={FAQ} />
+            <Accordion items={faq} />
           </div>
         </Container>
       </section>

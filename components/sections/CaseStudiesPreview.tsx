@@ -5,10 +5,12 @@ import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
-import { CASE_STUDIES } from "@/data/case-studies";
+import { getCaseStudies } from "@/data/case-studies";
+import { localizeHref, type Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/types/dictionary";
 
-export function CaseStudiesPreview() {
-  const featured = CASE_STUDIES.slice(0, 3);
+export function CaseStudiesPreview({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const featured = getCaseStudies(lang).slice(0, 3);
 
   return (
     <section className="bg-bg-deep py-24 sm:py-28">
@@ -16,13 +18,13 @@ export function CaseStudiesPreview() {
         <Reveal>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <SectionLabel>Aktuelle Projekte</SectionLabel>
+              <SectionLabel>{dict.caseStudiesPreview.eyebrow}</SectionLabel>
               <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-                Wo Nexora Wirkung schafft.
+                {dict.caseStudiesPreview.title}
               </h2>
             </div>
-            <Button href="/referenzen" variant="secondary">
-              Alle Referenzen
+            <Button href={localizeHref(lang, "/referenzen")} variant="secondary">
+              {dict.caseStudiesPreview.allLink}
             </Button>
           </div>
         </Reveal>
@@ -31,7 +33,7 @@ export function CaseStudiesPreview() {
           {featured.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.08}>
               <Link
-                href={`/referenzen#${project.slug}`}
+                href={localizeHref(lang, `/referenzen#${project.slug}`)}
                 className="group flex h-full flex-col overflow-hidden rounded-lg border border-border-soft bg-surface/50 transition-colors hover:border-accent/50"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
@@ -52,7 +54,7 @@ export function CaseStudiesPreview() {
                   </h3>
                   <p className="mt-2 flex-1 text-sm text-paper-muted">{project.client}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-paper">
-                    Case Study
+                    {dict.caseStudiesPreview.caseStudyLabel}
                     <ArrowUpRight aria-hidden className="size-4" />
                   </span>
                 </div>

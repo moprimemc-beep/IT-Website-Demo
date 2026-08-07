@@ -7,47 +7,57 @@ import { Reveal } from "@/components/motion/Reveal";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { StatsSection } from "@/components/sections/StatsSection";
 import { CTASection } from "@/components/sections/CTASection";
-import { VALUES } from "@/data/values";
-import { TEAM } from "@/data/team";
-import { CERTIFICATIONS } from "@/data/stats";
+import { getValues } from "@/data/values";
+import { getTeam } from "@/data/team";
+import { getCertifications } from "@/data/stats";
+import { getDictionary } from "@/dictionaries";
 import { SITE } from "@/lib/constants";
+import { getAlternates, resolveLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Über uns",
-  description:
-    "Nexora Systems GmbH – gegründet 2022 in Mannheim. Mission, Vision, Werte und das Team hinter unseren IT-Projekten.",
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function UeberUnsPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  return {
+    title: dict.pages.ueberUns.metaTitle,
+    description: dict.pages.ueberUns.metaDescription,
+    alternates: getAlternates("/ueber-uns", SITE.url),
+  };
+}
+
+export default async function UeberUnsPage({ params }: Props) {
+  const lang = resolveLocale((await params).lang);
+  const dict = getDictionary(lang);
+  const values = getValues(lang);
+  const team = getTeam(lang);
+  const certifications = getCertifications(lang);
+  const t = dict.pages.ueberUns;
+
+  const description = t.description
+    .replace("{siteName}", SITE.name)
+    .replace("{foundingYear}", String(SITE.foundingYear))
+    .replace("{employees}", SITE.employees);
+
   return (
     <>
-      <PageHeader
-        eyebrow="Über uns"
-        title="Menschen hinter dem System."
-        description={`${SITE.name} wurde ${SITE.foundingYear} in Mannheim gegründet und ist seitdem auf ${SITE.employees} Mitarbeiter:innen gewachsen.`}
-      />
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={description} />
 
       <section className="border-b border-border-soft bg-bg-deep py-24">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-2">
           <Reveal>
-            <SectionLabel>Kapitel 01</SectionLabel>
+            <SectionLabel>{t.chapter01Label}</SectionLabel>
             <h2 className="mt-4 font-heading text-2xl font-semibold text-paper sm:text-3xl">
-              Mission
+              {t.missionHeading}
             </h2>
-            <p className="mt-4 text-paper-muted">
-              Wir helfen Unternehmen dabei, ihre digitale Zukunft sicher, effizient und
-              nachhaltig zu gestalten.
-            </p>
+            <p className="mt-4 text-paper-muted">{t.missionText}</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <SectionLabel>Kapitel 02</SectionLabel>
+            <SectionLabel>{t.chapter02Label}</SectionLabel>
             <h2 className="mt-4 font-heading text-2xl font-semibold text-paper sm:text-3xl">
-              Vision
+              {t.visionHeading}
             </h2>
-            <p className="mt-4 text-paper-muted">
-              Bis 2035 einer der führenden Anbieter für intelligente Unternehmenssoftware,
-              Cloud-Lösungen und Cybersecurity in Europa zu werden.
-            </p>
+            <p className="mt-4 text-paper-muted">{t.visionText}</p>
           </Reveal>
         </Container>
       </section>
@@ -55,13 +65,13 @@ export default function UeberUnsPage() {
       <section className="border-b border-border-soft bg-bg-base py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Kapitel 03 · Werte</SectionLabel>
+            <SectionLabel>{t.chapter03Label}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Wie wir arbeiten.
+              {t.valuesTitle}
             </h2>
           </Reveal>
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {VALUES.map((value, index) => (
+            {values.map((value, index) => (
               <Reveal key={value.name} delay={index * 0.06}>
                 <Card className="h-full">
                   <value.icon aria-hidden className="size-7 text-accent" />
@@ -76,18 +86,18 @@ export default function UeberUnsPage() {
         </Container>
       </section>
 
-      <StatsSection />
+      <StatsSection lang={lang} dict={dict} />
 
       <section className="border-b border-border-soft bg-bg-deep py-24">
         <Container>
           <Reveal>
-            <SectionLabel>Kapitel 04 · Team</SectionLabel>
+            <SectionLabel>{t.chapter04Label}</SectionLabel>
             <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-              Wer dahintersteht.
+              {t.teamTitle}
             </h2>
           </Reveal>
           <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {TEAM.map((member, index) => (
+            {team.map((member, index) => (
               <Reveal key={member.name} delay={index * 0.05}>
                 <Card className="h-full">
                   <div className="flex size-12 items-center justify-center rounded-full bg-primary/15 font-heading text-sm font-semibold text-accent">
@@ -111,7 +121,7 @@ export default function UeberUnsPage() {
             <div className="relative overflow-hidden rounded-lg border border-border-soft shadow-panel">
               <Image
                 src="/images/hq-building.png"
-                alt="Nexora Systems Firmenstandort in Mannheim bei Nacht"
+                alt={t.locationHeading}
                 width={1536}
                 height={1024}
                 sizes="(min-width: 1024px) 46vw, 100vw"
@@ -120,17 +130,13 @@ export default function UeberUnsPage() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <SectionLabel>Kapitel 05 · Standort</SectionLabel>
+            <SectionLabel>{t.chapter05Label}</SectionLabel>
             <h2 className="mt-4 font-heading text-2xl font-semibold text-paper sm:text-3xl">
-              Zu Hause in Mannheim.
+              {t.locationHeading}
             </h2>
-            <p className="mt-4 text-paper-muted">
-              Unser Hauptsitz befindet sich im Innovationspark Mannheim. Von dort aus betreuen
-              wir Kund:innen deutschlandweit und in weiteren europäischen Ländern – viele
-              Projekte laufen dabei standortübergreifend und remote.
-            </p>
+            <p className="mt-4 text-paper-muted">{t.locationText}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {CERTIFICATIONS.map((cert) => (
+              {certifications.map((cert) => (
                 <span
                   key={cert.name}
                   className="rounded-full border border-border-soft px-3 py-1.5 font-mono text-xs text-paper-muted"
@@ -144,10 +150,7 @@ export default function UeberUnsPage() {
         </Container>
       </section>
 
-      <CTASection
-        title="Lust, Teil des Teams zu werden?"
-        description="Wir suchen laufend nach Menschen, die Systeme lieber verstehen als nur bedienen."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

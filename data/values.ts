@@ -1,7 +1,8 @@
 import { Lightbulb, Gem, ShieldCheck, Leaf, Eye, Users } from "lucide-react";
 import type { CompanyValue } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
-export const VALUES: CompanyValue[] = [
+const de: CompanyValue[] = [
   {
     icon: Lightbulb,
     name: "Innovation",
@@ -33,3 +34,40 @@ export const VALUES: CompanyValue[] = [
     description: "Gute Software entsteht im Team – bei uns genauso wie gemeinsam mit unseren Kund:innen.",
   },
 ];
+
+const en: CompanyValue[] = [
+  {
+    icon: Lightbulb,
+    name: "Innovation",
+    description: "We invest in modern technology instead of just maintaining what already exists.",
+  },
+  {
+    icon: Gem,
+    name: "Quality",
+    description: "Clean code and well thought-out architecture aren't a bonus for us — they're the standard.",
+  },
+  {
+    icon: ShieldCheck,
+    name: "Trust",
+    description: "We say what we do — and do what we say. Even when it's inconvenient.",
+  },
+  {
+    icon: Leaf,
+    name: "Sustainability",
+    description: "We design systems for long-term operation, not for a quick launch.",
+  },
+  {
+    icon: Eye,
+    name: "Transparency",
+    description: "Clear communication about progress, risks, and costs — throughout the entire project.",
+  },
+  {
+    icon: Users,
+    name: "Teamwork",
+    description: "Good software is built as a team — within ours, and together with our clients.",
+  },
+];
+
+export function getValues(locale: Locale): CompanyValue[] {
+  return locale === "de" ? de : en;
+}

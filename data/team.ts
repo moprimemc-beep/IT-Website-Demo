@@ -1,6 +1,7 @@
 import type { TeamMember } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
-export const TEAM: TeamMember[] = [
+const de: TeamMember[] = [
   {
     name: "Daniel Weber",
     role: "CEO",
@@ -38,3 +39,46 @@ export const TEAM: TeamMember[] = [
     initials: "EV",
   },
 ];
+
+const en: TeamMember[] = [
+  {
+    name: "Daniel Weber",
+    role: "CEO",
+    bio: "Daniel founded Nexora Systems in 2022 and is responsible for the company's strategic direction. Before Nexora, he held senior positions in IT consulting.",
+    initials: "DW",
+  },
+  {
+    name: "Sophia Keller",
+    role: "CTO",
+    bio: "Sophia is responsible for Nexora Systems' technology architecture and makes sure cloud, security, and software projects rest on a shared technical foundation.",
+    initials: "SK",
+  },
+  {
+    name: "Leon Fischer",
+    role: "Lead Developer",
+    bio: "Leon leads the development teams and guides client projects from architecture through production operation.",
+    initials: "LF",
+  },
+  {
+    name: "Julia Hartmann",
+    role: "Cloud Architect",
+    bio: "Julia plans and manages cloud infrastructure on Azure, AWS, and in private cloud environments — with a focus on stability and cost efficiency.",
+    initials: "JH",
+  },
+  {
+    name: "Max Schneider",
+    role: "Cyber Security Specialist",
+    bio: "Max is responsible for penetration tests, security audits, and the ongoing operation of Nexora Systems' managed security offerings.",
+    initials: "MS",
+  },
+  {
+    name: "Emma Vogel",
+    role: "UX/UI Designer",
+    bio: "Emma designs interfaces that make complex systems understandable — from first wireframes to the final interface.",
+    initials: "EV",
+  },
+];
+
+export function getTeam(locale: Locale): TeamMember[] {
+  return locale === "de" ? de : en;
+}

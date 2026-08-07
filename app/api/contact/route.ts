@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { contactSchema } from "@/lib/validations";
+import { getContactSchema } from "@/lib/validations";
+import { getDictionary } from "@/dictionaries";
+
+// Field-level messages here are only surfaced in the JSON error payload for
+// debugging; the client always shows its own localized error/success state
+// (see components/forms/ContactForm.tsx), so a fixed locale is fine here.
+const contactSchema = getContactSchema(getDictionary("en"));
 
 // Demo-Implementierung: validiert und protokolliert eingehende Anfragen.
 // Für den produktiven Einsatz muss hier ein echter Versanddienst (z. B.

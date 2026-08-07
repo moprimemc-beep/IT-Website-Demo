@@ -1,6 +1,7 @@
 import type { BlogPost } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
-export const BLOG_POSTS: BlogPost[] = [
+const de: BlogPost[] = [
   {
     slug: "cybersecurity-trends-2026",
     title: "Cybersecurity Trends 2026: Worauf Unternehmen jetzt achten sollten",
@@ -87,3 +88,95 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ];
+
+const en: BlogPost[] = [
+  {
+    slug: "cybersecurity-trends-2026",
+    title: "Cybersecurity Trends 2026: What Businesses Should Watch Now",
+    excerpt:
+      "Attack surfaces are changing faster than many security strategies can keep up with. An overview of the developments IT leaders should keep an eye on in 2026.",
+    category: "Cybersecurity",
+    date: "2026-01-14",
+    readingTime: "6 min read",
+    author: "Max Schneider",
+    content: [
+      "A company's attack surface grows with every new cloud service, every new integration, and every additional device. Heading into 2026, it's clear that security needs to be treated as an ongoing process rather than a one-off project.",
+      "Identity protection remains a central theme. Classic perimeter security is losing relevance, while access control at the level of individual users, devices, and applications is becoming more important. Companies that don't regularly review access rights quietly accumulate risk over the years.",
+      "Supply chain security is also moving further into focus. Modern software is made up of many third-party components — from open-source libraries to external APIs. A resilient security strategy has to make these dependencies visible instead of ignoring them.",
+      "At the same time, the attacker side is changing: automated attack tooling is lowering the barrier to entry for attacks on smaller and mid-sized companies, which used to be targeted less often. Security practices that once made sense only for large enterprises are becoming relevant for the mid-market too.",
+      "In concrete terms, that means: regular audits instead of one-off checks, clearly documented responsibilities for when something goes wrong, and a security culture that extends beyond the IT department. Technology alone doesn't solve a security problem if processes and ownership are missing.",
+    ],
+  },
+  {
+    slug: "ki-im-mittelstand",
+    title: "AI in Mid-Sized Companies: Between Hype and Practical Use",
+    excerpt:
+      "Artificial intelligence is often pitched as a cure-all. A sober look at where AI actually makes a difference for mid-sized companies.",
+    category: "Artificial Intelligence",
+    date: "2025-11-03",
+    readingTime: "5 min read",
+    author: "Sophia Keller",
+    content: [
+      "Few topics are currently hyped as much as artificial intelligence. For mid-sized companies, the real question isn't whether to use AI, but where it actually makes a concrete difference.",
+      "The biggest effects so far show up where clearly defined, recurring tasks get automated: pre-processing documents, categorizing requests, or supporting data analysis. These applications produce traceable results and can be introduced step by step.",
+      "Less convincing are projects that introduce AI without a concrete use case, just because the topic is everywhere. Without a clearly defined problem, there's no basis to evaluate the actual benefit later on.",
+      "An often underestimated factor is data quality. An AI system can only work as well as the data it's given. Companies that invest in structured, clean data first are laying the real foundation for automation down the line.",
+      "That's why our approach to introducing AI solutions is deliberately incremental: pick a clearly scoped use case, measure the results, and only then move on to the next stage.",
+    ],
+  },
+  {
+    slug: "cloud-migration-leicht-gemacht",
+    title: "Cloud Migration Made Simple: A Realistic Roadmap",
+    excerpt:
+      "A cloud migration rarely fails because of the technology — it fails because of missing planning. Here's how to move without disrupting operations.",
+    category: "Cloud",
+    date: "2025-09-22",
+    readingTime: "7 min read",
+    author: "Julia Hartmann",
+    content: [
+      "Many companies delay a cloud migration because they fear disruptions to live operations. That concern is valid — but careful planning can reduce it significantly.",
+      "The first step is an honest stocktake: which systems exist, what dependencies run between them, and which applications can move without much friction? Not every system needs to migrate right away — some benefit from a gradual phase-out instead.",
+      "Next comes the decision on a target model: full cloud infrastructure, a hybrid approach, or a private cloud. That decision depends on regulatory requirements, existing investments, and the company's IT strategy — there's no one-size-fits-all answer.",
+      "For the migration itself, a staged approach has proven effective: start with non-critical systems, then gradually move more complex applications, backed by monitoring and a clear rollback plan in case something doesn't go as expected.",
+      "After the migration, the real optimization work begins: keeping an eye on costs, decommissioning unused resources, and regularly testing backup concepts. A cloud migration isn't a one-off project — it's the start of a new operating model.",
+    ],
+  },
+  {
+    slug: "zero-trust-erklaert",
+    title: "Zero Trust Explained: Not a Trend, But a Shift in Thinking",
+    excerpt:
+      "Zero Trust is often sold as a product, but at its core it's a security principle. What's actually behind the concept.",
+    category: "Cybersecurity",
+    date: "2025-07-08",
+    readingTime: "5 min read",
+    author: "Max Schneider",
+    content: [
+      "Zero Trust sounds like another marketing term from the security industry — but at its core, it's a simple principle: no access is automatically trusted just because it comes from inside the corporate network.",
+      "Classic security models assume a certain baseline of trust within the company network. That was practical back when everyone worked from fixed office locations. In a world of remote work, cloud services, and mobile devices, that assumption no longer holds.",
+      "Zero Trust replaces that baseline trust with consistent verification: every request is authenticated, authorized, and logged — regardless of where it comes from. That applies to users just as much as to applications and devices.",
+      "In practice, adopting Zero Trust rarely means replacing every existing system at once. It usually starts with smaller steps: consistent use of multi-factor authentication, fine-grained access rights, and better visibility into who's accessing what.",
+      "What matters most is treating Zero Trust as an ongoing process rather than a one-time completed project. Access rights change over time — a security strategy has to actively keep pace with that.",
+    ],
+  },
+  {
+    slug: "devops-best-practices",
+    title: "DevOps Best Practices: What Actually Works in Practice",
+    excerpt:
+      "DevOps is more than a toolchain. The principles that separate theory from a functioning day-to-day.",
+    category: "DevOps",
+    date: "2025-05-19",
+    readingTime: "6 min read",
+    author: "Leon Fischer",
+    content: [
+      "DevOps is often reduced to a list of tools: a CI/CD pipeline, containers, infrastructure as code. Those tools matter — but they only pay off once the collaboration between development and operations behind them actually works.",
+      "A key success factor is shared ownership: teams that build software should also be involved in running it. That changes how decisions get made — stability is no longer something you hand off to another department.",
+      "Small, frequent releases have proven more effective than rare, large ones. They reduce the risk of any single change and make it easier to isolate issues early, instead of hunting for them inside one big deployment.",
+      "Automated testing and monitoring aren't a nice-to-have here — they're a prerequisite. Without reliable feedback from production, there's no basis for shipping releases more often with confidence.",
+      "The biggest lever is often not technology but communication: clear ownership, documented processes for when things go wrong, and a team that treats mistakes as a source of learning rather than blame.",
+    ],
+  },
+];
+
+export function getBlogPosts(locale: Locale): BlogPost[] {
+  return locale === "de" ? de : en;
+}

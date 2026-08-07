@@ -1,6 +1,7 @@
 import type { ProcessStepItem } from "@/types";
+import type { Locale } from "@/lib/i18n";
 
-export const PROCESS_STEPS: ProcessStepItem[] = [
+const de: ProcessStepItem[] = [
   {
     number: "01",
     title: "Analyse",
@@ -27,3 +28,35 @@ export const PROCESS_STEPS: ProcessStepItem[] = [
     description: "Wir betreuen die Lösung langfristig – von Weiterentwicklung bis zum laufenden Security- und Infrastruktur-Support.",
   },
 ];
+
+const en: ProcessStepItem[] = [
+  {
+    number: "01",
+    title: "Analysis",
+    description: "We understand your existing systems, goals, and constraints before making any recommendation.",
+  },
+  {
+    number: "02",
+    title: "Concept",
+    description: "Together we develop an architecture and roadmap that fits your budget, timeline, and team.",
+  },
+  {
+    number: "03",
+    title: "Implementation",
+    description: "Our team implements the solution in clearly agreed stages — with regular check-ins along the way.",
+  },
+  {
+    number: "04",
+    title: "Adoption",
+    description: "After go-live, we support the rollout, train teams, and fine-tune details against real-world operation.",
+  },
+  {
+    number: "05",
+    title: "Support",
+    description: "We support the solution long-term — from ongoing development to security and infrastructure support.",
+  },
+];
+
+export function getProcessSteps(locale: Locale): ProcessStepItem[] {
+  return locale === "de" ? de : en;
+}

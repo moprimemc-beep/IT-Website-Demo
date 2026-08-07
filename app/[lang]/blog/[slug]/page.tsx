@@ -6,33 +6,44 @@ import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/motion/Reveal";
 import { CTASection } from "@/components/sections/CTASection";
-import { BLOG_POSTS } from "@/data/blog";
+import { getBlogPosts } from "@/data/blog";
+import { getDictionary } from "@/dictionaries";
+import { localizeHref, getAlternates, resolveLocale } from "@/lib/i18n";
+import { SITE } from "@/lib/constants";
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ lang: string; slug: string }>;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("de-DE", { year: "numeric", month: "long", day: "numeric" });
-
 export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+  return getBlogPosts("en").map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  const { lang: rawLang, slug } = await params;
+  const lang = resolveLocale(rawLang);
+  const post = getBlogPosts(lang).find((p) => p.slug === slug);
   if (!post) return {};
   return {
     title: post.title,
     description: post.excerpt,
     openGraph: { title: post.title, description: post.excerpt, type: "article" },
+    alternates: getAlternates(`/blog/${slug}`, SITE.url),
   };
 }
 
 export default async function BlogArticlePage({ params }: Props) {
-  const { slug } = await params;
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  const { lang: rawLang, slug } = await params;
+  const lang = resolveLocale(rawLang);
+  const dict = getDictionary(lang);
+  const post = getBlogPosts(lang).find((p) => p.slug === slug);
   if (!post) notFound();
+  const t = dict.pages.blog.article;
+  const dateFormatter = new Intl.DateTimeFormat(dict.pages.blog.dateLocale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <>
@@ -41,11 +52,11 @@ export default async function BlogArticlePage({ params }: Props) {
           <Reveal>
             <div>
               <Link
-                href="/blog"
+                href={localizeHref(lang, "/blog")}
                 className="inline-flex items-center gap-1.5 text-sm text-paper-muted hover:text-paper"
               >
                 <ArrowLeft aria-hidden className="size-4" />
-                Zurück zu Insights
+                {t.backLink}
               </Link>
             </div>
             <SectionLabel className="mt-6">{post.category}</SectionLabel>
@@ -71,10 +82,7 @@ export default async function BlogArticlePage({ params }: Props) {
         </Container>
       </article>
 
-      <CTASection
-        title="Fragen zu diesem Thema?"
-        description="Wir sprechen gerne unverbindlich über Ihre konkrete Ausgangslage."
-      />
+      <CTASection lang={lang} dict={dict} title={t.ctaTitle} description={t.ctaDescription} />
     </>
   );
 }

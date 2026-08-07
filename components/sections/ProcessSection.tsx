@@ -1,16 +1,20 @@
 import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/motion/Reveal";
-import { PROCESS_STEPS } from "@/data/process";
+import { getProcessSteps } from "@/data/process";
+import type { Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/types/dictionary";
 
-export function ProcessSection() {
+export function ProcessSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const steps = getProcessSteps(lang);
+
   return (
     <section className="bg-bg-deep py-24 sm:py-28">
       <Container>
         <Reveal>
-          <SectionLabel>So arbeiten wir</SectionLabel>
+          <SectionLabel>{dict.process.eyebrow}</SectionLabel>
           <h2 className="mt-4 max-w-2xl font-heading text-3xl font-semibold text-paper sm:text-4xl">
-            Vom ersten Schritt zum klaren System.
+            {dict.process.title}
           </h2>
         </Reveal>
 
@@ -19,7 +23,7 @@ export function ProcessSection() {
             aria-hidden
             className="absolute top-6 left-0 right-0 hidden h-px bg-border-strong lg:block"
           />
-          {PROCESS_STEPS.map((step, index) => (
+          {steps.map((step, index) => (
             <Reveal key={step.number} delay={index * 0.08}>
               <div className="relative">
                 <div className="relative z-10 flex size-12 items-center justify-center rounded-full border border-border-strong bg-bg-deep font-mono text-sm text-accent">
